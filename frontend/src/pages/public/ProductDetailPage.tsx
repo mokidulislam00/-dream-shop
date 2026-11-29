@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { Banknote, ChevronRight, SearchX, ShoppingBag, Truck } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Banknote, ChevronRight, SearchX, ShoppingBag, Truck, Zap } from "lucide-react";
 
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
@@ -17,8 +19,12 @@ import { useProduct } from "@/hooks/useCatalog";
 import { useAddToCart } from "@/hooks/useCart";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { queryKeys } from "@/lib/queryKeys";
+import { cartService } from "@/services/cart.service";
 import type { Product } from "@/types/models";
-import { isClientError } from "@/utils/errors";
+import { DELIVERY_AREA, DELIVERY_CHARGE } from "@/constants/shipping";
+import { getErrorMessage, isClientError } from "@/utils/errors";
+import { formatPrice } from "@/utils/format";
 
 const LOW_STOCK_THRESHOLD = 5;
 
@@ -42,12 +48,46 @@ function ProductDetail({ product }: { product: Product }) {
   const soldOut = product.stock === 0 || product.status !== "active";
   const percent = discountPercent(product);
 
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  // Buy now: put exactly the chosen quantity of this product in the cart,
+  // then go straight to checkout. Orders are placed from the whole cart,
+  // so anything else already in the cart is part of the same order.
+  const buyNow = useMutation({
+    mutationFn: async () => {
+      const current = await cartService.get();
+      const existing = current.cart.items.find(
+        (item) => item.product?._id === product._id
+      );
+
+      return existing
+        ? cartService.setQuantity(product._id, quantity)
+        : cartService.add(product._id, quantity);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.cart });
+      navigate("/checkout");
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error));
+    },
+  });
+
   const handleAdd = () => {
     if (!requireAuth("Sign in to add products to your cart")) {
       return;
     }
 
     addToCart.mutate({ productId: product._id, quantity });
+  };
+
+  const handleBuyNow = () => {
+    if (!requireAuth("Sign in to buy this product")) {
+      return;
+    }
+
+    buyNow.mutate();
   };
 
   return (
@@ -89,28 +129,43 @@ function ProductDetail({ product }: { product: Product }) {
             {product.description}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <QuantitySelector
-              value={quantity}
-              max={product.stock}
-              onChange={setQuantity}
-              disabled={soldOut}
-            />
-            <Button
-              size="lg"
-              className="min-w-[200px] flex-1 sm:flex-none"
-              disabled={soldOut}
-              loading={addToCart.isPending}
-              onClick={handleAdd}
-              leftIcon={<ShoppingBag className="h-5 w-5" aria-hidden="true" />}
-            >
-              {soldOut ? "Out of stock" : "Add to cart"}
-            </Button>
-            <WishlistButton
-              productId={product._id}
-              productName={product.name}
-              className="h-12 w-12 border border-line"
-            />
+          <div className="mt-8 space-y-3">
+            <div className="flex items-center gap-3">
+              <QuantitySelector
+                value={quantity}
+                max={product.stock}
+                onChange={setQuantity}
+                disabled={soldOut}
+              />
+              <WishlistButton
+                productId={product._id}
+                productName={product.name}
+                className="ml-auto h-12 w-12 border border-line"
+              />
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button
+                variant="secondary"
+                size="lg"
+                className="flex-1"
+                disabled={soldOut || buyNow.isPending}
+                loading={addToCart.isPending}
+                onClick={handleAdd}
+                leftIcon={<ShoppingBag className="h-5 w-5" aria-hidden="true" />}
+              >
+                {soldOut ? "Out of stock" : "Add to cart"}
+              </Button>
+              <Button
+                size="lg"
+                className="flex-1"
+                disabled={soldOut || addToCart.isPending}
+                loading={buyNow.isPending}
+                onClick={handleBuyNow}
+                leftIcon={<Zap className="h-5 w-5" aria-hidden="true" />}
+              >
+                Buy now
+              </Button>
+            </div>
           </div>
 
           <ul className="mt-8 space-y-3 border-t border-line pt-6 text-sm">
@@ -120,7 +175,7 @@ function ProductDetail({ product }: { product: Product }) {
             </li>
             <li className="flex items-center gap-3">
               <Truck className="h-5 w-5 text-accent" aria-hidden="true" />
-              No delivery charge
+              Delivery {DELIVERY_AREA}: {formatPrice(DELIVERY_CHARGE)} per order
             </li>
           </ul>
 

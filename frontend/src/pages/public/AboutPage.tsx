@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 import { Container } from "@/components/layout/Container";
 import { buttonStyles } from "@/components/ui/Button";
+import { DELIVERY_AREA, DELIVERY_CHARGE } from "@/constants/shipping";
 import { siteConfig } from "@/constants/site";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
@@ -21,7 +22,7 @@ const STEPS = [
   },
   {
     title: "Pay on delivery",
-    text: "Payment is by cash when your order arrives. There is no delivery charge.",
+    text: `Payment is by cash when your order arrives. Delivery is ৳${DELIVERY_CHARGE} per order, ${DELIVERY_AREA}.`,
   },
   {
     title: "Follow your order",

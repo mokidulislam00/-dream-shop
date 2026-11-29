@@ -25,6 +25,7 @@ import {
   type CheckoutFormValues,
 } from "@/schemas/checkout";
 import { ApiError, getErrorMessage } from "@/utils/errors";
+import { DELIVERY_AREA, DELIVERY_CHARGE } from "@/constants/shipping";
 import { formatPrice, getEffectivePrice } from "@/utils/format";
 import { applyFieldErrors } from "@/utils/forms";
 
@@ -138,6 +139,9 @@ export default function CheckoutPage() {
       0
     );
 
+  const delivery = data.summary?.shippingCost ?? DELIVERY_CHARGE;
+  const grandTotal = data.summary?.total ?? subtotal + delivery;
+
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
 
@@ -235,6 +239,8 @@ export default function CheckoutPage() {
               <Input
                 label="Country"
                 autoComplete="country-name"
+                readOnly
+                hint={`We deliver ${DELIVERY_AREA}`}
                 error={errors.country?.message}
                 {...register("country")}
               />
@@ -283,7 +289,11 @@ export default function CheckoutPage() {
           </ul>
 
           <div className="mt-4 border-t border-line pt-4">
-            <OrderTotals subtotal={subtotal} shippingCost={0} total={subtotal} />
+            <OrderTotals
+              subtotal={subtotal}
+              shippingCost={delivery}
+              total={grandTotal}
+            />
           </div>
 
           <Button
@@ -295,7 +305,7 @@ export default function CheckoutPage() {
             Place order
           </Button>
           <p className="mt-3 text-center text-sm text-muted">
-            Prices are confirmed when the order is placed.
+            A delivery charge of {formatPrice(delivery)} applies to every order.
           </p>
         </aside>
       </form>

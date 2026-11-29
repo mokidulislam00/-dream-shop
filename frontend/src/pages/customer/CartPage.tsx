@@ -21,6 +21,7 @@ import {
 } from "@/hooks/useCart";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import type { CartItem, CartProduct } from "@/types/models";
+import { DELIVERY_AREA, DELIVERY_CHARGE } from "@/constants/shipping";
 import { cn } from "@/utils/cn";
 import { formatPrice, getEffectivePrice } from "@/utils/format";
 
@@ -150,6 +151,9 @@ export default function CartPage() {
   const totalItems =
     data.summary?.totalItems ??
     orderable.reduce((sum, item) => sum + item.quantity, 0);
+  const delivery =
+    data.summary?.shippingCost ?? (orderable.length > 0 ? DELIVERY_CHARGE : 0);
+  const grandTotal = data.summary?.total ?? subtotal + delivery;
 
   const isBusy = (productId: string): boolean =>
     (setQuantity.isPending && setQuantity.variables?.productId === productId) ||
@@ -362,12 +366,12 @@ export default function CartPage() {
               <dd>{formatPrice(subtotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-muted">Delivery</dt>
-              <dd>Free</dd>
+              <dt className="text-muted">Delivery ({DELIVERY_AREA})</dt>
+              <dd>{formatPrice(delivery)}</dd>
             </div>
             <div className="flex justify-between border-t border-line pt-3 text-base font-semibold">
               <dt>Total</dt>
-              <dd>{formatPrice(subtotal)}</dd>
+              <dd>{formatPrice(grandTotal)}</dd>
             </div>
           </dl>
 

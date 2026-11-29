@@ -8,6 +8,8 @@ import {
   Users,
 } from "lucide-react";
 
+import { PageTransition } from "@/components/common/PageTransition";
+import { RouteProgress } from "@/components/common/RouteProgress";
 import { cn } from "@/utils/cn";
 
 const ADMIN_LINKS = [
@@ -21,6 +23,7 @@ const ADMIN_LINKS = [
 export default function AdminLayout() {
   return (
     <div className="min-h-screen lg:flex">
+      <RouteProgress />
       <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between px-4 py-3 lg:px-5 lg:py-5">
           <Link to="/admin" className="font-display text-xl tracking-tight">
@@ -72,7 +75,9 @@ export default function AdminLayout() {
       </aside>
 
       <main id="main" className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-        <Outlet />
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </main>
       <ScrollRestoration />
     </div>

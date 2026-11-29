@@ -6,9 +6,14 @@ export const siteConfig = {
   // Short description of what the store sells (hero and About page).
   tagline: "Gadgets and accessories",
 
-  // Thin bar above the header. Leave empty to hide it.
-  // Cash on Delivery is the only payment method the backend supports.
-  announcement: "Cash on Delivery available on every order",
+  // Short highlights that scroll under the hero on the home page.
+  // Delivery and Cash on Delivery are added automatically from the
+  // store settings; add your own lines here (leave the list empty to
+  // show only the automatic ones).
+  highlights: [
+    "Open 24 hours. Order any time",
+    "Track your order from your account",
+  ] as string[],
 
   // Longer text for the About page. Leave empty to use the default text.
   about: "",

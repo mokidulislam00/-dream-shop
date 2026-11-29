@@ -16,11 +16,13 @@ import {
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/ui/Badge";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Textarea } from "@/components/ui/Textarea";
 import { PageSpinner } from "@/components/ui/Spinner";
 import {
   ORDER_NEXT_STATUS,
   ORDER_STATUS_LABEL,
   PAYMENT_METHOD_LABEL,
+  canAdminCancel,
 } from "@/constants/status";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { queryKeys } from "@/lib/queryKeys";
@@ -36,12 +38,15 @@ const ADVANCE_LABEL: Partial<Record<OrderStatus, string>> = {
   delivered: "Mark as delivered",
 };
 
-type PendingAction = "advance" | "cod" | null;
+type PendingAction = "advance" | "cod" | "cancel" | null;
+
+const MAX_REASON = 500;
 
 export default function AdminOrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
   const [action, setAction] = useState<PendingAction>(null);
+  const [reason, setReason] = useState("");
 
   const { data: order, isPending, isError, error, refetch } = useQuery({
     queryKey: queryKeys.admin.order(id ?? ""),
@@ -83,6 +88,22 @@ export default function AdminOrderDetailPage() {
     },
   });
 
+  const cancel = useMutation({
+    mutationFn: () =>
+      orderService.adminCancel(id as string, reason.trim() || undefined),
+    onSuccess: async () => {
+      await refreshAdminData();
+      setAction(null);
+      setReason("");
+      toast.success("Order cancelled and stock returned");
+    },
+    onError: (mutationError) => {
+      setAction(null);
+      toast.error(getErrorMessage(mutationError));
+      void refreshAdminData();
+    },
+  });
+
   if (isPending) {
     return <PageSpinner label="Loading order" />;
   }
@@ -105,6 +126,8 @@ export default function AdminOrderDetailPage() {
 
   const customer = getOrderCustomer(order);
   const next = ORDER_NEXT_STATUS[order.orderStatus];
+  const cancellable = canAdminCancel(order.orderStatus, order.paymentStatus);
+  const reasonTooLong = reason.length > MAX_REASON;
   const canConfirmCod =
     order.paymentMethod === "cod" &&
     order.orderStatus === "delivered" &&
@@ -150,20 +173,21 @@ export default function AdminOrderDetailPage() {
             </Button>
           ) : null}
 
-          {!next && !canConfirmCod ? (
+          {cancellable ? (
+            <Button variant="ghost" onClick={() => setAction("cancel")}>
+              Cancel order
+            </Button>
+          ) : null}
+
+          {!next && !canConfirmCod && !cancellable ? (
             <p className="text-sm text-muted">
               {order.orderStatus === "cancelled"
                 ? order.cancellationReason
-                  ? `Cancelled by the customer. Reason: ${order.cancellationReason}`
+                  ? `This order was cancelled. Reason: ${order.cancellationReason}`
                   : "This order was cancelled."
                 : "This order is complete."}
             </p>
-          ) : (
-            <p className="text-sm text-muted">
-              Customers can cancel their own order while it is pending or
-              confirmed and unpaid.
-            </p>
-          )}
+          ) : null}
         </div>
       </section>
 
@@ -250,6 +274,29 @@ export default function AdminOrderDetailPage() {
           }
         }}
       />
+
+      <ConfirmDialog
+        open={action === "cancel"}
+        title="Cancel this order?"
+        description="The items will be returned to stock and the customer will see the order as cancelled. This can't be undone."
+        confirmLabel="Cancel order"
+        cancelLabel="Keep order"
+        loading={cancel.isPending}
+        onClose={() => setAction(null)}
+        onConfirm={() => {
+          if (!reasonTooLong) {
+            cancel.mutate();
+          }
+        }}
+      >
+        <Textarea
+          label="Reason (optional)"
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          error={reasonTooLong ? `Keep it under ${MAX_REASON} characters` : undefined}
+          hint={`${reason.length}/${MAX_REASON}. The customer can see this.`}
+        />
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={action === "cod"}

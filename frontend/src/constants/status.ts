@@ -59,6 +59,16 @@ export const canCustomerCancel = (
   (orderStatus === "pending" || orderStatus === "confirmed") &&
   paymentStatus !== "paid";
 
+// Admins can cancel any order that has not shipped and is not paid.
+export const canAdminCancel = (
+  orderStatus: OrderStatus,
+  paymentStatus: PaymentStatus
+): boolean =>
+  (orderStatus === "pending" ||
+    orderStatus === "confirmed" ||
+    orderStatus === "processing") &&
+  paymentStatus !== "paid";
+
 export const PRODUCT_SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
   { value: "oldest", label: "Oldest" },

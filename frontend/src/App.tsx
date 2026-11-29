@@ -2,7 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "react-router-dom";
 import { Toaster } from "sonner";
 
-import { PageSpinner } from "@/components/ui/Spinner";
+import { BrandLoader } from "@/components/ui/Spinner";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { queryClient } from "@/lib/queryClient";
 import { router } from "@/routes";
@@ -13,7 +13,7 @@ export default function App() {
       <AuthProvider>
         <RouterProvider
           router={router}
-          fallbackElement={<PageSpinner label="Loading" />}
+          fallbackElement={<BrandLoader fullScreen />}
           future={{ v7_startTransition: true }}
         />
         <Toaster position="bottom-right" closeButton />

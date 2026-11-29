@@ -3,6 +3,7 @@ import { Request, Response, NextFunction } from "express";
 
 import Cart from "../models/Cart";
 import Product from "../models/Product";
+import { SHIPPING_COST } from "../config/shipping";
 
 // Authenticated user type
 type AuthenticatedUser = {
@@ -196,6 +197,8 @@ export const getCart = async (
       summary: {
         totalItems,
         subtotal,
+        shippingCost: totalItems > 0 ? SHIPPING_COST : 0,
+        total: subtotal + (totalItems > 0 ? SHIPPING_COST : 0),
       },
     });
   } catch (error) {

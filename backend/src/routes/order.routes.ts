@@ -8,6 +8,7 @@ import {
   cancelOrder,
   getAllOrders,
   getAdminOrderById,
+  adminCancelOrder,
   updateOrderStatus,
   confirmCODPayment,
 } from "../controllers/order.controller";
@@ -69,6 +70,14 @@ router.get(
   "/admin/:id",
   requireAdmin,
   getAdminOrderById
+);
+
+// Cancel any order that has not shipped (admin)
+router.patch(
+  "/admin/:id/cancel",
+  requireAdmin,
+  validate(cancelOrderSchema),
+  adminCancelOrder
 );
 
 // Update order status

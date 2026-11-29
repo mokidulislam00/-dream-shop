@@ -4,6 +4,7 @@ import { Banknote, PackageCheck, Store, Truck } from "lucide-react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { GadgetScene } from "@/components/common/GadgetScene";
+import { HighlightsMarquee } from "@/components/common/HighlightsMarquee";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { Container } from "@/components/layout/Container";
 import { CategoryTile } from "@/components/products/CategoryTile";
@@ -12,11 +13,13 @@ import {
   ProductGridSkeleton,
 } from "@/components/products/ProductGrid";
 import { buttonStyles } from "@/components/ui/Button";
+import { DELIVERY_AREA, DELIVERY_CHARGE } from "@/constants/shipping";
 import { siteConfig } from "@/constants/site";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useCategories, useProducts } from "@/hooks/useCatalog";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { groupCategories } from "@/utils/category";
+import { formatPrice } from "@/utils/format";
 
 const FEATURED_PARAMS = { featured: true, limit: 8 } as const;
 const LATEST_PARAMS = { sort: "newest", limit: 8 } as const;
@@ -31,8 +34,8 @@ const BENEFITS = [
   },
   {
     icon: Truck,
-    title: "No delivery charge",
-    text: "Delivery is free on every order.",
+    title: `Delivery ${DELIVERY_AREA}`,
+    text: `${formatPrice(DELIVERY_CHARGE)} per order, wherever you live.`,
   },
   {
     icon: PackageCheck,
@@ -40,6 +43,14 @@ const BENEFITS = [
     text: "Follow each status update in My orders.",
   },
 ] as const;
+
+// Facts that come from how the store works, plus any extra lines from
+// the site settings.
+const HIGHLIGHTS: string[] = [
+  "Cash on Delivery on every order",
+  `Delivery ${DELIVERY_AREA}: ${formatPrice(DELIVERY_CHARGE)} per order`,
+  ...siteConfig.highlights,
+];
 
 export default function HomePage() {
   useDocumentTitle(undefined);
@@ -98,6 +109,8 @@ export default function HomePage() {
 
           <GadgetScene className="mx-auto w-full max-w-md lg:max-w-none" />
         </Container>
+
+        <HighlightsMarquee items={HIGHLIGHTS} />
       </section>
 
       <section aria-label="Shopping benefits" className="border-b border-line">

@@ -15,8 +15,8 @@ import User from "../models/User";
 import { sendEmail } from "../utils/email.helpers";
 import { orderConfirmationEmailTemplate } from "../templates/order.email.templates";
 import { orderStatusUpdateEmailTemplate } from "../templates/order.status.email.templates";
+import { SHIPPING_COST } from "../config/shipping";
 
-const SHIPPING_COST = 0;
 
 const orderStatuses = [
   "pending",
@@ -917,6 +917,176 @@ export const getAdminOrderById = async (
       success: true,
       order,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==========================================
+// ADMIN: CANCEL AN ORDER
+// ==========================================
+// Admins can cancel any order that has not been shipped and is not paid.
+// Stock is returned to the products, like a customer cancellation.
+
+export const adminCancelOrder = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const id = req.params.id;
+
+    if (!isValidObjectId(id)) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid order ID",
+      });
+      return;
+    }
+
+    const body = req.body as {
+      reason?: unknown;
+    };
+
+    const reason = body?.reason;
+
+    if (
+      reason !== undefined &&
+      (typeof reason !== "string" || reason.trim().length > 500)
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid cancellation reason",
+      });
+      return;
+    }
+
+    const cancellationReason =
+      typeof reason === "string" && reason.trim()
+        ? reason.trim()
+        : "Cancelled by the shop";
+
+    const session = await mongoose.startSession();
+
+    try {
+      let cancelledOrder = null as IOrder | null;
+
+      await session.withTransaction(async () => {
+        const order = await Order.findById(id).session(session);
+
+        if (!order) {
+          throw sendError("Order not found", 404);
+        }
+
+        if (
+          !["pending", "confirmed", "processing"].includes(
+            order.orderStatus
+          )
+        ) {
+          throw sendError(
+            "Only orders that have not been shipped can be cancelled",
+            400
+          );
+        }
+
+        if (order.paymentStatus === "paid") {
+          throw sendError(
+            "Paid orders require a refund process",
+            400
+          );
+        }
+
+        // Return the stock inside the transaction
+        for (const item of order.items) {
+          const restoredProduct = await Product.findByIdAndUpdate(
+            item.product,
+            { $inc: { stock: item.quantity } },
+            { new: true, session }
+          );
+
+          if (
+            restoredProduct &&
+            restoredProduct.status === "out_of_stock" &&
+            restoredProduct.stock > 0
+          ) {
+            await Product.updateOne(
+              {
+                _id: item.product,
+                status: "out_of_stock",
+                stock: { $gt: 0 },
+              },
+              { $set: { status: "active" } },
+              { session }
+            );
+          }
+        }
+
+        order.orderStatus = "cancelled";
+        order.cancellationReason = cancellationReason;
+
+        await order.save({ session });
+
+        cancelledOrder = order;
+      });
+
+      // Tell the customer. A failed email must not undo the cancellation.
+      const finished = cancelledOrder as IOrder | null;
+
+      if (finished) {
+        try {
+          const customer = await User.findById(finished.user).select(
+            "fullName email"
+          );
+
+          if (customer?.email) {
+            const emailItems = finished.items.map((item) => ({
+              name: item.name,
+              quantity: item.quantity,
+              price: item.price,
+              subtotal: item.subtotal,
+            }));
+
+            const paymentMethodLabel =
+              finished.paymentMethod === "cod"
+                ? "Cash on Delivery"
+                : "Online Payment";
+
+            await sendEmail({
+              to: customer.email,
+              subject: "Dream Shop Order Update - CANCELLED",
+              html: orderStatusUpdateEmailTemplate({
+                customerName: customer.fullName,
+                orderId: finished._id.toString(),
+                orderStatus: "cancelled",
+                items: emailItems,
+                subtotal: finished.subtotal,
+                shippingCost: finished.shippingCost,
+                totalAmount: finished.totalAmount,
+                paymentMethod: paymentMethodLabel,
+              }),
+              text: `Hi ${customer.fullName},\n\nYour Dream Shop order ${finished._id.toString()} has been cancelled.\nReason: ${cancellationReason}\n\nDream Shop Team`,
+            });
+
+            console.log(
+              `[EMAIL] Order cancellation email sent to ${customer.email}`
+            );
+          }
+        } catch (emailError) {
+          console.error(
+            "[EMAIL] Order cancellation email delivery failed:",
+            emailError
+          );
+        }
+      }
+
+      res.status(200).json({
+        success: true,
+        message: "Order cancelled successfully",
+        order: finished,
+      });
+    } finally {
+      await session.endSession();
+    }
   } catch (error) {
     next(error);
   }

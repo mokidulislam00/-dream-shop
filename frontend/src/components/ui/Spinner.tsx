@@ -11,14 +11,33 @@ export function Spinner({ className }: { className?: string }) {
   );
 }
 
-export function PageSpinner({ label = "Loading" }: { label?: string }) {
+// Brand wordmark with a sliding bar. Used wherever a whole page is waiting.
+export function BrandLoader({
+  label = "Loading",
+  fullScreen = false,
+}: {
+  label?: string;
+  fullScreen?: boolean;
+}) {
   return (
     <div
       role="status"
-      className="flex min-h-[50vh] flex-col items-center justify-center gap-3"
+      className={cn(
+        "flex flex-col items-center justify-center gap-4",
+        fullScreen ? "min-h-screen" : "min-h-[50vh]"
+      )}
     >
-      <Spinner className="h-7 w-7" />
-      <span className="text-sm text-muted">{label}…</span>
+      <p className="loader-mark font-display text-3xl tracking-tight">
+        Dream<span className="text-accent">Shop</span>
+      </p>
+      <div className="loader-bar h-[3px] w-28 overflow-hidden rounded bg-ink/10">
+        <i className="block h-full w-2/5 rounded bg-accent" />
+      </div>
+      <span className="sr-only">{label}…</span>
     </div>
   );
+}
+
+export function PageSpinner({ label = "Loading" }: { label?: string }) {
+  return <BrandLoader label={label} />;
 }

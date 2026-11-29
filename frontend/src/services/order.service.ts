@@ -80,6 +80,14 @@ export const orderService = {
     return data.order;
   },
 
+  async adminCancel(id: string, reason?: string): Promise<Order> {
+    const { data } = await api.patch<OrderResponse>(
+      `/orders/admin/${id}/cancel`,
+      reason ? { reason } : {}
+    );
+    return data.order;
+  },
+
   async adminConfirmCodPayment(id: string): Promise<Order> {
     const { data } = await api.patch<OrderResponse>(
       `/orders/admin/${id}/cod-payment`

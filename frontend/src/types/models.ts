@@ -94,6 +94,9 @@ export interface Cart {
 export interface CartSummary {
   totalItems: number;
   subtotal: number;
+  // Added by the backend with the flat delivery charge
+  shippingCost?: number;
+  total?: number;
 }
 
 export interface Wishlist {
