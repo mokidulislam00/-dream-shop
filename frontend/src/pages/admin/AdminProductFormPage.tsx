@@ -189,7 +189,7 @@ function ProductForm({ product }: { product?: Product }) {
         {formError ? <FormAlert>{formError}</FormAlert> : null}
 
         <section className="rounded border border-line bg-surface p-5 sm:p-6">
-          <h2 className="text-xl">Details</h2>
+          <h2 className="text-title">Details</h2>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <Input label="Name" error={errors.name?.message} {...register("name")} />
@@ -258,7 +258,7 @@ function ProductForm({ product }: { product?: Product }) {
 
         {!product ? (
           <section className="rounded border border-line bg-surface p-5 sm:p-6">
-            <h2 className="text-xl">Images</h2>
+            <h2 className="text-title">Images</h2>
             <p className="mb-4 mt-1 text-sm text-muted">
               Optional. The first image is the main one. Images are uploaded
               after the product is created.
@@ -284,7 +284,7 @@ function ProductForm({ product }: { product?: Product }) {
 
       {product ? (
         <section className="rounded border border-line bg-surface p-5 sm:p-6">
-          <h2 className="text-xl">Images</h2>
+          <h2 className="text-title">Images</h2>
           <p className="mb-4 mt-1 text-sm text-muted">
             Up to {MAX_PRODUCT_IMAGES} images. The first one is shown on the
             storefront.

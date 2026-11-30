@@ -26,7 +26,7 @@ export default function AdminLayout() {
       <RouteProgress />
       <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:h-screen lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between px-4 py-3 lg:px-5 lg:py-5">
-          <Link to="/admin" className="font-display text-xl tracking-tight">
+          <Link to="/admin" className="text-xl font-bold tracking-tight">
             Dream<span className="text-accent">Shop</span>
             <span className="ml-2 font-sans text-xs font-medium uppercase tracking-wider text-muted">
               Admin

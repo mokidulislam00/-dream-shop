@@ -35,12 +35,34 @@
   body {
     @apply bg-paper font-sans text-ink antialiased;
     overflow-x: hidden;
+    font-weight: 400;
+    line-height: 1.6;
+    font-optical-sizing: auto;
   }
 
-  h1,
-  h2,
+  /* Heading defaults. Components that need a different size set their
+     own utility class, which takes precedence over these. */
+  h1 {
+    @apply text-page;
+  }
+
+  h2 {
+    @apply text-section;
+  }
+
   h3 {
-    @apply font-display tracking-tight;
+    @apply text-title;
+  }
+
+  /* Bengali needs more line height and no negative letter spacing. */
+  :lang(bn),
+  [lang="bn"] {
+    line-height: 1.75;
+  }
+
+  [lang="bn"],
+  [lang="bn"] * {
+    letter-spacing: 0 !important;
   }
 
   :focus-visible {

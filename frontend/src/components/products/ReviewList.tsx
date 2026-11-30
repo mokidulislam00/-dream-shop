@@ -36,7 +36,7 @@ export function ReviewList({ productId }: { productId: string }) {
   return (
     <section aria-labelledby="reviews-heading" className="border-t border-line pt-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="reviews-heading" className="text-2xl">
+        <h2 id="reviews-heading" className="text-section">
           Customer reviews
         </h2>
         {isAuthenticated && !writing ? (

@@ -18,7 +18,7 @@ export default function CategoriesPage() {
 
   return (
     <Container className="py-10">
-      <h1 className="mb-8 text-3xl sm:text-4xl">Categories</h1>
+      <h1 className="mb-8 text-page">Categories</h1>
 
       {isPending ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

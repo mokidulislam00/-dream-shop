@@ -89,7 +89,7 @@ export default function OrderDetailPage() {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl">Order {orderCode(order._id)}</h1>
+          <h1 className="text-page">Order {orderCode(order._id)}</h1>
           <p className="mt-1 text-sm text-muted">
             Placed {formatDateTime(order.createdAt)}
           </p>

@@ -27,7 +27,7 @@ export function BrandLoader({
         fullScreen ? "min-h-screen" : "min-h-[50vh]"
       )}
     >
-      <p className="loader-mark font-display text-3xl tracking-tight">
+      <p className="loader-mark text-[1.75rem] font-bold tracking-tight">
         Dream<span className="text-accent">Shop</span>
       </p>
       <div className="loader-bar h-[3px] w-28 overflow-hidden rounded bg-ink/10">

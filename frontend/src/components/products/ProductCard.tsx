@@ -45,7 +45,7 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="text-xs uppercase tracking-wide text-muted">
           {product.category?.name}
         </p>
-        <h3 className="line-clamp-2 font-sans text-base font-medium leading-snug tracking-normal">
+        <h3 className="line-clamp-2 text-[0.9375rem] font-semibold leading-snug tracking-normal sm:text-base">
           <Link to={`/products/${product._id}`} className="hover:text-accent">
             {product.name}
           </Link>

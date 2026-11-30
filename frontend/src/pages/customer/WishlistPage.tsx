@@ -63,7 +63,7 @@ export default function WishlistPage() {
 
   return (
     <Container className="py-10">
-      <h1 className="mb-8 text-3xl sm:text-4xl">Your wishlist</h1>
+      <h1 className="mb-8 text-page">Your wishlist</h1>
 
       {isPending ? (
         <ProductGridSkeleton count={4} className="lg:grid-cols-4" />

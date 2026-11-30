@@ -19,7 +19,7 @@ export function StatCard({
   const body = (
     <>
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 font-display text-3xl tracking-tight">{value}</p>
+      <p className="mt-1 text-[1.75rem] font-bold leading-tight tracking-tight tabular-nums">{value}</p>
       {note ? <p className="mt-1 text-sm text-muted">{note}</p> : null}
     </>
   );

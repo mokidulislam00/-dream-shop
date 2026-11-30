@@ -62,7 +62,7 @@ export function ConfirmDialog({
       className="w-[calc(100%-2rem)] max-w-md rounded-lg border border-line bg-surface p-0 text-ink shadow-pop backdrop:bg-ink/50"
     >
       <div className="p-6">
-        <h2 id="confirm-dialog-title" className="text-xl">
+        <h2 id="confirm-dialog-title" className="text-title">
           {title}
         </h2>
         {description ? <p className="mt-2 text-muted">{description}</p> : null}

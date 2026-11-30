@@ -26,7 +26,7 @@ export default function SearchPage() {
 
   return (
     <Container className="py-10">
-      <h1 className="mb-8 text-3xl sm:text-4xl">
+      <h1 className="mb-8 text-page">
         Results for “{term}”
       </h1>
       <ProductListing fixedSearch={term} />

@@ -33,7 +33,7 @@ export function AuthShell({
 
       <div className="flex items-center justify-center px-4 py-12 sm:px-8">
         <div className="w-full max-w-md">
-          <h1 className="text-3xl sm:text-4xl">{title}</h1>
+          <h1 className="text-page">{title}</h1>
           {subtitle ? <p className="mt-2 text-muted">{subtitle}</p> : null}
           <div className="mt-8">{children}</div>
           {footer ? <div className="mt-6 text-sm text-muted">{footer}</div> : null}

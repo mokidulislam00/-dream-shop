@@ -17,7 +17,7 @@ export type ButtonVariant =
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded font-medium transition-colors " +
+  "inline-flex items-center justify-center gap-2 rounded font-semibold transition-colors " +
   "disabled:cursor-not-allowed disabled:opacity-50 select-none whitespace-nowrap";
 
 const variants: Record<ButtonVariant, string> = {
@@ -34,7 +34,7 @@ const variants: Record<ButtonVariant, string> = {
 const sizes: Record<ButtonSize, string> = {
   sm: "h-9 px-3 text-sm",
   md: "h-11 px-5 text-sm",
-  lg: "h-12 px-6 text-base",
+  lg: "h-12 px-6 text-[0.9375rem]",
 };
 
 // Shared with <Link> elements that should look like buttons.

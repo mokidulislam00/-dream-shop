@@ -29,7 +29,7 @@ export default function OrdersPage() {
 
   return (
     <Container className="py-10">
-      <h1 className="mb-8 text-3xl sm:text-4xl">My orders</h1>
+      <h1 className="mb-8 text-page">My orders</h1>
 
       {isPending ? (
         <div className="space-y-4">

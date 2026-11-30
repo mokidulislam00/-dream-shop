@@ -90,7 +90,7 @@ export function Header() {
 
         <Link
           to="/"
-          className="font-display text-xl leading-none tracking-tight sm:text-2xl"
+          className="text-xl font-bold leading-none tracking-tight sm:text-2xl"
         >
           Dream<span className="text-accent">Shop</span>
         </Link>

@@ -22,8 +22,8 @@ export function Price({
     <p className="flex flex-wrap items-baseline gap-x-2">
       <span
         className={cn(
-          "font-semibold",
-          size === "lg" ? "text-2xl" : "text-base",
+          "tabular-nums",
+          size === "lg" ? "text-price-lg" : "text-price",
           discounted && "text-accent-deep"
         )}
       >

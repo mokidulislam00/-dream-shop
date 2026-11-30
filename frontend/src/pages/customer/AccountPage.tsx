@@ -198,7 +198,7 @@ export default function AccountPage() {
 
   return (
     <Container narrow className="py-10">
-      <h1 className="text-3xl sm:text-4xl">Account settings</h1>
+      <h1 className="text-page">Account settings</h1>
       <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
         <AccountStatusBadge status={user.accountStatus} />
         <Link to="/orders" className="text-accent hover:underline">
@@ -210,7 +210,7 @@ export default function AccountPage() {
         aria-labelledby="profile-heading"
         className="mt-8 rounded border border-line bg-surface p-6"
       >
-        <h2 id="profile-heading" className="text-xl">
+        <h2 id="profile-heading" className="text-title">
           Profile
         </h2>
         <div className="mt-5">
@@ -222,7 +222,7 @@ export default function AccountPage() {
         aria-labelledby="password-heading"
         className="mt-6 rounded border border-line bg-surface p-6"
       >
-        <h2 id="password-heading" className="text-xl">
+        <h2 id="password-heading" className="text-title">
           Password
         </h2>
         <div className="mt-5">

@@ -38,7 +38,7 @@ export function Dialog({
       className="max-h-[90vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-lg border border-line bg-surface p-0 text-ink shadow-pop backdrop:bg-ink/50"
     >
       <div className="flex items-center justify-between border-b border-line px-6 py-4">
-        <h2 id="dialog-title" className="text-xl">
+        <h2 id="dialog-title" className="text-title">
           {title}
         </h2>
         <button

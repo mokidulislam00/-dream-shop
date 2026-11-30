@@ -35,14 +35,14 @@ export default function AboutPage() {
 
   return (
     <Container narrow className="py-10 sm:py-14">
-      <h1 className="text-3xl sm:text-4xl">About {siteConfig.name}</h1>
+      <h1 className="text-page">About {siteConfig.name}</h1>
 
       <p className="mt-5 text-lg text-ink/90">
         {siteConfig.about ||
           `${siteConfig.name} is an online store for ${siteConfig.tagline.toLowerCase()}. Browse the catalogue, order what you need and pay when it is delivered.`}
       </p>
 
-      <h2 className="mt-12 text-2xl">How ordering works</h2>
+      <h2 className="mt-12 text-section">How ordering works</h2>
       <ol className="mt-6 space-y-6">
         {STEPS.map((step, index) => (
           <li key={step.title} className="flex gap-4">

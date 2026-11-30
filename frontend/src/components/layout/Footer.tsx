@@ -20,7 +20,7 @@ export function Footer() {
     <footer className="mt-20 border-t border-line">
       <Container className="flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-display text-xl tracking-tight">
+          <p className="text-xl font-bold tracking-tight">
             Dream<span className="text-accent">Shop</span>
           </p>
           <p className="mt-1 text-sm text-muted">

@@ -69,7 +69,7 @@ export default function CartPage() {
   if (isPending) {
     return (
       <Container className="py-10">
-        <h1 className="mb-8 text-3xl sm:text-4xl">Your cart</h1>
+        <h1 className="mb-8 text-page">Your cart</h1>
         <div className="space-y-4">
           {Array.from({ length: 3 }, (_, index) => (
             <Skeleton key={index} className="h-28 w-full" />
@@ -294,7 +294,7 @@ export default function CartPage() {
   return (
     <Container className="py-10">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-3xl sm:text-4xl">Your cart</h1>
+        <h1 className="text-page">Your cart</h1>
         <button
           type="button"
           onClick={() => setConfirmClear(true)}

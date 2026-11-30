@@ -12,7 +12,7 @@ export function SectionHeading({
 }) {
   return (
     <div className="mb-6 flex items-end justify-between gap-4">
-      <h2 className="text-2xl sm:text-3xl">{title}</h2>
+      <h2 className="text-section">{title}</h2>
       {to ? (
         <Link
           to={to}

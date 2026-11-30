@@ -24,7 +24,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
 
     return (
       <div className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
-        <h1 className="text-3xl">Something went wrong</h1>
+        <h1 className="text-page">Something went wrong</h1>
         <p className="mt-3 max-w-md text-muted">
           An unexpected error occurred. Reloading the page usually fixes it.
         </p>

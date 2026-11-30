@@ -18,7 +18,7 @@ export function ErrorState({
       className="flex flex-col items-center px-4 py-16 text-center"
     >
       <AlertCircle className="mb-4 h-10 w-10 text-danger" strokeWidth={1.5} />
-      <h2 className="text-xl">{title}</h2>
+      <h2 className="text-title">{title}</h2>
       <p className="mt-2 max-w-md text-muted">{getErrorMessage(error)}</p>
       {onRetry ? (
         <Button variant="secondary" className="mt-6" onClick={onRetry}>

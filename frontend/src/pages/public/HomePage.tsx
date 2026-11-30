@@ -90,7 +90,7 @@ export default function HomePage() {
             <p className="rise text-sm font-medium uppercase tracking-[0.18em] text-accent">
               {siteConfig.tagline}
             </p>
-            <h1 className="rise rise-2 mt-3 text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
+            <h1 className="rise rise-2 mt-3 text-hero">
               {siteConfig.name}
             </h1>
             <p className="rise rise-3 mt-5 max-w-md text-lg text-paper/75">

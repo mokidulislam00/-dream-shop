@@ -60,7 +60,7 @@ export default function ContactPage() {
 
   return (
     <Container narrow className="py-10 sm:py-14">
-      <h1 className="text-3xl sm:text-4xl">Contact</h1>
+      <h1 className="text-page">Contact</h1>
 
       {items.length > 0 ? (
         <dl className="mt-8 divide-y divide-line border-y border-line">

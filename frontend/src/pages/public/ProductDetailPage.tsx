@@ -114,7 +114,7 @@ function ProductDetail({ product }: { product: Product }) {
         <ImageGallery images={product.images} alt={product.name} />
 
         <div>
-          <h1 className="text-3xl sm:text-4xl">{product.name}</h1>
+          <h1 className="text-page">{product.name}</h1>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Price product={product} size="lg" />

@@ -56,7 +56,7 @@ export default function CategoryPage() {
         </span>
       </nav>
 
-      <h1 className="text-3xl sm:text-4xl">{category.name}</h1>
+      <h1 className="text-page">{category.name}</h1>
       {category.description ? (
         <p className="mt-3 max-w-2xl text-muted">{category.description}</p>
       ) : null}

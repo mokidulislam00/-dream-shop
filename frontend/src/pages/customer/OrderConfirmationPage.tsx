@@ -49,7 +49,7 @@ export default function OrderConfirmationPage() {
     <Container narrow className="py-10 sm:py-14">
       <div className="flex flex-col items-center text-center">
         <CheckCircle2 className="h-14 w-14 text-moss" strokeWidth={1.5} aria-hidden="true" />
-        <h1 className="mt-4 text-3xl sm:text-4xl">Your order has been placed</h1>
+        <h1 className="mt-4 text-page">Your order has been placed</h1>
         <p className="mt-2 text-muted">
           Order {orderCode(order._id)} · {formatDateTime(order.createdAt)}
         </p>

@@ -176,7 +176,7 @@ export default function CheckoutPage() {
 
   return (
     <Container className="py-10">
-      <h1 className="mb-8 text-3xl sm:text-4xl">Checkout</h1>
+      <h1 className="mb-8 text-page">Checkout</h1>
 
       <form
         onSubmit={onSubmit}
@@ -187,7 +187,7 @@ export default function CheckoutPage() {
           {formError ? <FormAlert>{formError}</FormAlert> : null}
 
           <section aria-labelledby="shipping-heading">
-            <h2 id="shipping-heading" className="text-xl">
+            <h2 id="shipping-heading" className="text-title">
               Delivery address
             </h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -248,7 +248,7 @@ export default function CheckoutPage() {
           </section>
 
           <section aria-labelledby="payment-heading">
-            <h2 id="payment-heading" className="text-xl">
+            <h2 id="payment-heading" className="text-title">
               Payment
             </h2>
             <div className="mt-5 flex items-start gap-3 rounded border-2 border-ink bg-surface p-4">
