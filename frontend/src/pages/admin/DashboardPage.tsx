@@ -70,7 +70,7 @@ function Panel({
   action?: ReactNode;
 }) {
   return (
-    <section className="rounded border border-line bg-surface p-5">
+    <section className="min-w-0 rounded border border-line bg-surface p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="font-sans text-base font-semibold tracking-normal">
           {title}
@@ -96,7 +96,7 @@ export default function DashboardPage() {
     return (
       <div>
         <AdminPageHeader title="Dashboard" />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }, (_, index) => (
             <Skeleton key={index} className="h-28" />
           ))}
@@ -150,7 +150,7 @@ export default function DashboardPage() {
         description={`Signed in as ${admin.fullName}`}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Revenue"
           value={formatPrice(revenue.total)}
@@ -177,7 +177,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           label="Products"
           value={products.total}
@@ -197,7 +197,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_1fr]">
         <Panel
           title="Paid sales"
           action={
@@ -250,7 +250,7 @@ export default function DashboardPage() {
         </Panel>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Panel
           title="Needs your attention"
           action={

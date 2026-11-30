@@ -190,7 +190,7 @@ function ProductForm({ product }: { product?: Product }) {
 
         <section className="rounded border border-line bg-surface p-5 sm:p-6">
           <h2 className="text-title">Details</h2>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <Input label="Name" error={errors.name?.message} {...register("name")} />
             </div>

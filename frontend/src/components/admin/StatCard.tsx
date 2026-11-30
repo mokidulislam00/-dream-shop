@@ -25,7 +25,7 @@ export function StatCard({
   );
 
   const classes = cn(
-    "block rounded border bg-surface p-4",
+    "block min-w-0 rounded border bg-surface p-4",
     highlight ? "border-accent" : "border-line",
     to && "hover:border-ink/40"
   );

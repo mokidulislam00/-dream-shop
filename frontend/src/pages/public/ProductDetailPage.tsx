@@ -110,7 +110,7 @@ function ProductDetail({ product }: { product: Product }) {
         </span>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14">
         <ImageGallery images={product.images} alt={product.name} />
 
         <div>
@@ -227,7 +227,7 @@ function ProductDetail({ product }: { product: Product }) {
 
 function ProductDetailSkeleton() {
   return (
-    <Container className="grid gap-8 py-10 lg:grid-cols-2 lg:gap-14">
+    <Container className="grid grid-cols-1 gap-8 py-10 lg:grid-cols-2 lg:gap-14">
       <Skeleton className="aspect-square w-full" />
       <div className="space-y-4">
         <Skeleton className="h-4 w-24" />

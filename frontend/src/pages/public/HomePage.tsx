@@ -85,7 +85,7 @@ export default function HomePage() {
             backgroundSize: "26px 26px",
           }}
         />
-        <Container className="relative grid items-center gap-8 py-12 sm:py-16 lg:grid-cols-[1fr_1.05fr] lg:py-20">
+        <Container className="relative grid grid-cols-1 items-center gap-8 py-12 sm:py-16 lg:grid-cols-[1fr_1.05fr] lg:py-20">
           <div>
             <p className="rise text-sm font-medium uppercase tracking-[0.18em] text-accent">
               {siteConfig.tagline}
@@ -115,7 +115,7 @@ export default function HomePage() {
 
       <section aria-label="Shopping benefits" className="border-b border-line">
         <Container>
-          <ul className="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <ul className="grid grid-cols-1 divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {BENEFITS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex items-start gap-3 py-5 sm:px-6 sm:first:pl-0">
                 <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />

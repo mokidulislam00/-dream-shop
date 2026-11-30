@@ -287,7 +287,7 @@ export default function AdminCategoriesPage() {
         }
       />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-[1fr_12rem]">
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_12rem]">
         <form onSubmit={submitSearch} role="search" className="flex gap-2">
           <div className="min-w-0 flex-1">
             <label htmlFor="category-search" className="sr-only">

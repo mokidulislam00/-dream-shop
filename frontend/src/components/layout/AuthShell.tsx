@@ -15,7 +15,7 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <div className="grid min-h-[70vh] lg:grid-cols-2">
+    <div className="grid grid-cols-1 min-h-[70vh] lg:grid-cols-2">
       <aside
         aria-hidden="true"
         className="relative hidden items-center justify-center overflow-hidden bg-ink lg:flex"

@@ -21,7 +21,7 @@ export default function CategoriesPage() {
       <h1 className="mb-8 text-page">Categories</h1>
 
       {isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }, (_, index) => (
             <Skeleton key={index} className="h-28 w-full" />
           ))}
@@ -39,7 +39,7 @@ export default function CategoriesPage() {
           description="Categories will appear here once they are added."
         />
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {grouped.roots.map((category) => {
             const children = grouped.childrenOf(category._id);
 

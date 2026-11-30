@@ -190,7 +190,7 @@ export default function CheckoutPage() {
             <h2 id="shipping-heading" className="text-title">
               Delivery address
             </h2>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Input
                   label="Full name"

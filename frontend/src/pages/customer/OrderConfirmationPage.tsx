@@ -75,7 +75,7 @@ export default function OrderConfirmationPage() {
         </div>
       </section>
 
-      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <section className="rounded border border-line bg-surface p-5">
           <h2 className="mb-3 font-sans text-lg font-semibold tracking-normal">
             Delivery address

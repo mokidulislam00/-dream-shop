@@ -146,7 +146,7 @@ export default function AdminProductsPage() {
       />
 
       <div className="mb-6 space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <form onSubmit={submitSearch} role="search" className="flex gap-2 lg:col-span-2">
             <div className="min-w-0 flex-1">
               <label htmlFor="product-search" className="sr-only">

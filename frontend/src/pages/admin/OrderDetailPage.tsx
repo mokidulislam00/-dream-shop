@@ -191,7 +191,7 @@ export default function AdminOrderDetailPage() {
         </div>
       </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
         <section className="rounded border border-line bg-surface p-5">
           <h2 className="font-sans text-lg font-semibold tracking-normal">Items</h2>
           <OrderItemsList items={order.items} />
