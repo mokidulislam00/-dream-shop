@@ -11,7 +11,7 @@ export function SectionHeading({
   linkLabel?: string;
 }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
+    <div className="mb-6 flex items-end justify-between gap-4 lg:mb-8 lg:flex-col lg:items-center lg:justify-center lg:gap-2 lg:text-center">
       <h2 className="text-section">{title}</h2>
       {to ? (
         <Link

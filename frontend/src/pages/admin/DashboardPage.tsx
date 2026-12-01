@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
-import { BarChart, type BarPoint } from "@/components/admin/BarChart";
+import { BarChart } from "@/components/admin/BarChart";
 import { StatCard } from "@/components/admin/StatCard";
 import { ErrorState } from "@/components/common/ErrorState";
 import { OrderStatusBadge } from "@/components/ui/Badge";
@@ -15,6 +15,7 @@ import { adminService } from "@/services/admin.service";
 import type { DashboardOrderPreview, OrderStatus } from "@/types/models";
 import { cn } from "@/utils/cn";
 import { formatDate, formatPrice, orderCode } from "@/utils/format";
+import { buildSalesSeries } from "@/utils/salesSeries";
 
 type Period = "daily" | "weekly" | "monthly";
 
@@ -119,24 +120,26 @@ export default function DashboardPage() {
   const { dashboard, admin } = data;
   const { users, products, orders, revenue, inventory, sales } = dashboard;
 
-  const points: BarPoint[] =
+  const bars = buildSalesSeries(
+    period,
     period === "daily"
       ? sales.daily.map((item) => ({
-          label: item.date,
-          value: item.totalRevenue,
-          orders: item.totalOrders,
+          key: item.date,
+          totalRevenue: item.totalRevenue,
+          totalOrders: item.totalOrders,
         }))
       : period === "weekly"
         ? sales.weekly.map((item) => ({
-            label: item.week,
-            value: item.totalRevenue,
-            orders: item.totalOrders,
+            key: item.week,
+            totalRevenue: item.totalRevenue,
+            totalOrders: item.totalOrders,
           }))
         : sales.monthly.map((item) => ({
-            label: item.month,
-            value: item.totalRevenue,
-            orders: item.totalOrders,
-          }));
+            key: item.month,
+            totalRevenue: item.totalRevenue,
+            totalOrders: item.totalOrders,
+          }))
+  );
 
   const maxStatus = Math.max(
     ...STATUS_ORDER.map((status) => orders[status]),
@@ -221,8 +224,7 @@ export default function DashboardPage() {
             </div>
           }
         >
-          <BarChart points={points} caption={sales.periods[period]} />
-          <p className="mt-3 text-xs text-muted">{sales.revenueBasis}</p>
+          <BarChart key={period} bars={bars} caption={sales.periods[period]} />
         </Panel>
 
         <Panel title="Orders by status">

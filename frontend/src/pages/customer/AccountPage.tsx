@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { FormAlert } from "@/components/forms/FormAlert";
 import { PasswordInput } from "@/components/forms/PasswordInput";
 import { Container } from "@/components/layout/Container";
-import { AccountStatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/contexts/AuthContext";
@@ -199,12 +198,11 @@ export default function AccountPage() {
   return (
     <Container narrow className="py-10">
       <h1 className="text-page">Account settings</h1>
-      <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
-        <AccountStatusBadge status={user.accountStatus} />
+      <p className="mt-2 text-sm text-muted">
         <Link to="/orders" className="text-accent hover:underline">
           View my orders
         </Link>
-      </div>
+      </p>
 
       <section
         aria-labelledby="profile-heading"

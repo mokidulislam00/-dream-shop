@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 import { Container } from "@/components/layout/Container";
+import { siteConfig } from "@/constants/site";
 import { useAuth } from "@/contexts/AuthContext";
 
 export function Footer() {
@@ -26,6 +27,9 @@ export function Footer() {
           <p className="mt-1 text-sm text-muted">
             © {new Date().getFullYear()} Dream Shop
           </p>
+          {siteConfig.location ? (
+            <p className="text-sm text-muted">{siteConfig.location}</p>
+          ) : null}
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
           {links.map((link) => (

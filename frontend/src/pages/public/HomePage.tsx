@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Banknote, PackageCheck, Store, Truck } from "lucide-react";
+import { Banknote, PackageCheck, ShieldCheck, Store, Truck } from "lucide-react";
 
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
@@ -27,6 +27,11 @@ const LATEST_PARAMS = { sort: "newest", limit: 8 } as const;
 // These reflect how the backend actually works (COD only, no delivery
 // charge, order tracking in the account).
 const BENEFITS = [
+  {
+    icon: ShieldCheck,
+    title: "100% original products",
+    text: "Authentic gadgets and accessories only.",
+  },
   {
     icon: Banknote,
     title: "Cash on Delivery",
@@ -115,9 +120,9 @@ export default function HomePage() {
 
       <section aria-label="Shopping benefits" className="border-b border-line">
         <Container>
-          <ul className="grid grid-cols-1 divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <ul className="grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
             {BENEFITS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex items-start gap-3 py-5 sm:px-6 sm:first:pl-0">
+              <li key={title} className="flex items-start gap-3 py-5 lg:px-6 lg:first:pl-0">
                 <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
                 <div>
                   <p className="font-medium">{title}</p>
