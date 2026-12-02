@@ -147,7 +147,7 @@ function ProductDetail({ product }: { product: Product }) {
               <Button
                 variant="secondary"
                 size="lg"
-                className="flex-1"
+                className="w-full sm:flex-1"
                 disabled={soldOut || buyNow.isPending}
                 loading={addToCart.isPending}
                 onClick={handleAdd}
@@ -157,7 +157,7 @@ function ProductDetail({ product }: { product: Product }) {
               </Button>
               <Button
                 size="lg"
-                className="flex-1"
+                className="w-full sm:flex-1"
                 disabled={soldOut || addToCart.isPending}
                 loading={buyNow.isPending}
                 onClick={handleBuyNow}

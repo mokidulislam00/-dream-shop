@@ -1,6 +1,8 @@
 import { api, cleanParams } from "./api";
 import type {
   MessageResponse,
+  ReviewEligibility,
+  ReviewEligibilityResponse,
   ReviewListResponse,
   ReviewResponse,
 } from "@/types/api";
@@ -15,11 +17,6 @@ export interface CreateReviewInput {
   productId: string;
   rating: number;
   comment: string;
-}
-
-export interface UpdateReviewInput {
-  rating?: number;
-  comment?: string;
 }
 
 export const reviewService = {
@@ -39,14 +36,15 @@ export const reviewService = {
     return data.review;
   },
 
-  async update(reviewId: string, input: UpdateReviewInput): Promise<Review> {
-    const { data } = await api.patch<ReviewResponse>(
-      `/reviews/${reviewId}`,
-      input
+  // Whether the signed-in customer may review this product.
+  async eligibility(productId: string): Promise<ReviewEligibility> {
+    const { data } = await api.get<ReviewEligibilityResponse>(
+      `/reviews/product/${productId}/eligibility`
     );
-    return data.review;
+    return data.eligibility;
   },
 
+  // Administrators only: customers cannot edit or delete their reviews.
   async remove(reviewId: string): Promise<string> {
     const { data } = await api.delete<MessageResponse>(
       `/reviews/${reviewId}`

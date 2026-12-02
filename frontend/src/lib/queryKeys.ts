@@ -20,6 +20,8 @@ export const queryKeys = {
   },
   reviews: {
     product: (productId: string) => ["reviews", productId] as const,
+    eligibility: (productId: string) =>
+      ["reviews", productId, "eligibility"] as const,
     forProduct: (productId: string, params: object) =>
       ["reviews", productId, params] as const,
   },

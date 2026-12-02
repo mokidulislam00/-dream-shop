@@ -38,7 +38,7 @@ export default function AdminLayout() {
     <div className="min-h-screen lg:flex">
       <RouteProgress />
 
-      <aside className="sticky top-0 z-30 border-b border-line bg-surface lg:h-screen lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
+      <aside className="sticky top-0 z-30 border-b border-line bg-surface lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between gap-3 px-4 py-3 lg:flex-col lg:items-stretch lg:gap-4 lg:px-5 lg:py-5">
           <Link
             to="/admin"
@@ -49,7 +49,9 @@ export default function AdminLayout() {
               Admin
             </span>
           </Link>
-          <StoreButton className="shrink-0 lg:w-full" />
+          {/* On phones the button stays here; on large screens it moves to the
+              bottom of the sidebar. */}
+          <StoreButton className="shrink-0 lg:hidden" />
         </div>
 
         {/* On phones this row scrolls sideways by itself; the page does not. */}
@@ -74,6 +76,10 @@ export default function AdminLayout() {
             </NavLink>
           ))}
         </nav>
+
+        <div className="mt-auto hidden border-t border-line p-3 lg:block">
+          <StoreButton className="w-full" />
+        </div>
       </aside>
 
       <main

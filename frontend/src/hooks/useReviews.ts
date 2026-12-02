@@ -1,14 +1,24 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { useAuth } from "@/contexts/AuthContext";
 import { queryKeys } from "@/lib/queryKeys";
-import {
-  reviewService,
-  type UpdateReviewInput,
-} from "@/services/review.service";
+import { reviewService } from "@/services/review.service";
 
-// Create, edit and delete reviews for one product. Every change refreshes
-// that product's review list.
+// Can the signed-in customer review this product? (Only after delivery,
+// and only once.) Guests are not asked.
+export function useReviewEligibility(productId: string) {
+  const { isAuthenticated } = useAuth();
+
+  return useQuery({
+    queryKey: queryKeys.reviews.eligibility(productId),
+    queryFn: () => reviewService.eligibility(productId),
+    enabled: isAuthenticated,
+  });
+}
+
+// Post a review (customers) or delete one (administrators). Reviews
+// cannot be edited, and customers cannot delete their own.
 export function useReviewMutations(productId: string) {
   const queryClient = useQueryClient();
 
@@ -26,27 +36,16 @@ export function useReviewMutations(productId: string) {
     },
   });
 
-  const update = useMutation({
-    mutationFn: ({
-      reviewId,
-      input,
-    }: {
-      reviewId: string;
-      input: UpdateReviewInput;
-    }) => reviewService.update(reviewId, input),
-    onSuccess: async () => {
-      await refresh();
-      toast.success("Your review has been updated");
-    },
-  });
-
   const remove = useMutation({
     mutationFn: (reviewId: string) => reviewService.remove(reviewId),
     onSuccess: async () => {
       await refresh();
-      toast.success("Your review has been deleted");
+      toast.success("The review has been deleted");
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : "Could not delete the review");
     },
   });
 
-  return { create, update, remove };
+  return { create, remove };
 }

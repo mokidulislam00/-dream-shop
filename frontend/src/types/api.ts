@@ -136,6 +136,18 @@ export interface ReviewResponse extends MessageResponse {
   review: Review;
 }
 
+export interface ReviewEligibility {
+  // True when the customer received this product and has not reviewed it yet
+  canReview: boolean;
+  hasReviewed: boolean;
+  hasPurchased: boolean;
+}
+
+export interface ReviewEligibilityResponse {
+  success: boolean;
+  eligibility: ReviewEligibility;
+}
+
 // ---------------- Admin ----------------
 
 export interface DashboardResponse extends MessageResponse {

@@ -6,15 +6,16 @@ import {
   getProductReviews,
   updateReview,
   deleteReview,
+  getReviewEligibility,
 } from "../controllers/review.controller";
 
-import { authenticate } from "../middleware/auth.middleware";
+import {
+  authenticate,
+  requireAdmin,
+} from "../middleware/auth.middleware";
 import validate from "../middleware/validate";
 
-import {
-  createReviewSchema,
-  updateReviewSchema,
-} from "../utils/review.validation";
+import { createReviewSchema } from "../utils/review.validation";
 
 const router = Router();
 
@@ -24,7 +25,14 @@ router.get(
   getProductReviews
 );
 
-// Authenticated: Create a review
+// Authenticated: can this customer review the product?
+router.get(
+  "/product/:productId/eligibility",
+  authenticate,
+  getReviewEligibility
+);
+
+// Authenticated: Create a review (only after the product was delivered)
 router.post(
   "/",
   authenticate,
@@ -32,18 +40,18 @@ router.post(
   createReview
 );
 
-// Authenticated: Update own review
+// Reviews cannot be edited once posted (responds with 403)
 router.patch(
   "/:reviewId",
   authenticate,
-  validate(updateReviewSchema),
   updateReview
 );
 
-// Authenticated: Delete own review
+// Admin only: remove a review (moderation)
 router.delete(
   "/:reviewId",
   authenticate,
+  requireAdmin,
   deleteReview
 );
 

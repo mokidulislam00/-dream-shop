@@ -59,13 +59,29 @@ export const createReview = async (
 
     const product = await Product.findOne({
       _id: productId,
-      status: "active",
+      status: { $in: ["active", "out_of_stock"] },
     });
 
     if (!product) {
       res.status(404).json({
         success: false,
         message: "Product not found or inactive",
+      });
+      return;
+    }
+
+    // Only customers who have received this product can review it
+    const deliveredPurchase = await Order.exists({
+      user: userId,
+      "items.product": new mongoose.Types.ObjectId(productId),
+      orderStatus: "delivered",
+    });
+
+    if (!deliveredPurchase) {
+      res.status(403).json({
+        success: false,
+        message:
+          "You can review this product only after it has been delivered to you",
       });
       return;
     }
@@ -83,20 +99,13 @@ export const createReview = async (
       return;
     }
 
-    // Verify delivered and paid purchase
-    const verifiedPurchase = await Order.exists({
-      user: userId,
-      "items.product": new mongoose.Types.ObjectId(productId),
-      orderStatus: "delivered",
-      paymentStatus: "paid",
-    });
-
     await Review.create({
       user: userId,
       product: productId,
       rating,
       comment,
-      isVerifiedPurchase: Boolean(verifiedPurchase),
+      // Every new review comes from a delivered order
+      isVerifiedPurchase: true,
     });
 
     const review = await Review.findOne({
@@ -211,106 +220,27 @@ export const getProductReviews = async (
   }
 };
 
-// Update Own Review
+// Update Review (disabled: reviews are final once posted)
 export const updateReview = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
+  _req: Request,
+  res: Response
 ): Promise<void> => {
-  try {
-    const userId = getAuthenticatedUserId(res);
-    const reviewId = req.params.reviewId;
-    const { rating, comment } = req.body;
-
-    if (!userId) {
-      res.status(401).json({
-        success: false,
-        message: "Unauthorized",
-      });
-      return;
-    }
-
-    if (
-      typeof reviewId !== "string" ||
-      !mongoose.isValidObjectId(reviewId)
-    ) {
-      res.status(400).json({
-        success: false,
-        message: "Invalid review ID",
-      });
-      return;
-    }
-
-    if (rating === undefined && comment === undefined) {
-      res.status(400).json({
-        success: false,
-        message: "Provide rating or comment to update",
-      });
-      return;
-    }
-
-    const updateData: {
-      rating?: number;
-      comment?: string;
-    } = {};
-
-    if (rating !== undefined) {
-      updateData.rating = rating;
-    }
-
-    if (comment !== undefined) {
-      updateData.comment = comment;
-    }
-
-    const review = await Review.findOneAndUpdate(
-      {
-        _id: reviewId,
-        user: userId,
-      },
-      {
-        $set: updateData,
-      },
-      {
-        new: true,
-        runValidators: true,
-      }
-    ).populate("user", "fullName");
-
-    if (!review) {
-      res.status(404).json({
-        success: false,
-        message: "Review not found or you are not authorized",
-      });
-      return;
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Review updated successfully",
-      review,
-    });
-  } catch (error) {
-    next(error);
-  }
+  // Reviews are final once they are posted.
+  res.status(403).json({
+    success: false,
+    message: "Reviews cannot be edited once they are posted",
+  });
 };
 
-// Delete Own Review
+
+// Delete Review (administrators only)
 export const deleteReview = async (
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
   try {
-    const userId = getAuthenticatedUserId(res);
     const reviewId = req.params.reviewId;
-
-    if (!userId) {
-      res.status(401).json({
-        success: false,
-        message: "Unauthorized",
-      });
-      return;
-    }
 
     if (
       typeof reviewId !== "string" ||
@@ -323,15 +253,13 @@ export const deleteReview = async (
       return;
     }
 
-    const review = await Review.findOneAndDelete({
-      _id: reviewId,
-      user: userId,
-    });
+    // Only administrators can remove a review (the route requires admin).
+    const review = await Review.findByIdAndDelete(reviewId);
 
     if (!review) {
       res.status(404).json({
         success: false,
-        message: "Review not found or you are not authorized",
+        message: "Review not found",
       });
       return;
     }
@@ -339,6 +267,60 @@ export const deleteReview = async (
     res.status(200).json({
       success: true,
       message: "Review deleted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Tells the product page whether the signed-in customer may review it
+export const getReviewEligibility = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const userId = getAuthenticatedUserId(res);
+    const productId = req.params.productId;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+      return;
+    }
+
+    if (
+      typeof productId !== "string" ||
+      !mongoose.isValidObjectId(productId)
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid product ID",
+      });
+      return;
+    }
+
+    const [existingReview, deliveredPurchase] = await Promise.all([
+      Review.exists({ user: userId, product: productId }),
+      Order.exists({
+        user: userId,
+        "items.product": new mongoose.Types.ObjectId(productId),
+        orderStatus: "delivered",
+      }),
+    ]);
+
+    const hasReviewed = Boolean(existingReview);
+    const hasPurchased = Boolean(deliveredPurchase);
+
+    res.status(200).json({
+      success: true,
+      eligibility: {
+        canReview: hasPurchased && !hasReviewed,
+        hasReviewed,
+        hasPurchased,
+      },
     });
   } catch (error) {
     next(error);

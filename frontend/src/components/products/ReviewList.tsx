@@ -12,7 +12,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProductReviews } from "@/hooks/useCatalog";
-import { useReviewMutations } from "@/hooks/useReviews";
+import { useReviewEligibility, useReviewMutations } from "@/hooks/useReviews";
 import type { Review } from "@/types/models";
 import { ApiError } from "@/utils/errors";
 import { formatDate } from "@/utils/format";
@@ -20,18 +20,44 @@ import { formatDate } from "@/utils/format";
 const PAGE_SIZE = 5;
 
 export function ReviewList({ productId }: { productId: string }) {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isAdmin } = useAuth();
   const location = useLocation();
   const [page, setPage] = useState(1);
   const [writing, setWriting] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Review | null>(null);
 
   const { data, isPending, isError, error, refetch } = useProductReviews(
     productId,
     { page, limit: PAGE_SIZE }
   );
-  const { create, update, remove } = useReviewMutations(productId);
+  const eligibility = useReviewEligibility(productId);
+  const { create, remove } = useReviewMutations(productId);
+
+  const canReview = eligibility.data?.canReview ?? false;
+
+  // What the customer needs to know about reviewing this product.
+  const reviewNote = !isAuthenticated ? (
+    <p className="mt-3 text-sm text-muted">
+      Customers who have received this product can review it.{" "}
+      <Link
+        to="/login"
+        state={{ from: location.pathname }}
+        className="font-medium text-accent hover:underline"
+      >
+        Sign in
+      </Link>{" "}
+      to continue.
+    </p>
+  ) : eligibility.isPending || isAdmin ? null : eligibility.data?.hasReviewed ? (
+    <p className="mt-3 text-sm text-muted">
+      You have reviewed this product. Thank you! Reviews can&rsquo;t be changed
+      once they are posted.
+    </p>
+  ) : eligibility.data && !eligibility.data.hasPurchased ? (
+    <p className="mt-3 text-sm text-muted">
+      You can review this product after it has been delivered to you.
+    </p>
+  ) : null;
 
   return (
     <section aria-labelledby="reviews-heading" className="border-t border-line pt-10">
@@ -39,28 +65,21 @@ export function ReviewList({ productId }: { productId: string }) {
         <h2 id="reviews-heading" className="text-section">
           Customer reviews
         </h2>
-        {isAuthenticated && !writing ? (
+        {canReview && !writing ? (
           <Button variant="secondary" onClick={() => setWriting(true)}>
             Write a review
           </Button>
         ) : null}
       </div>
 
-      {!isAuthenticated ? (
-        <p className="mt-3 text-sm text-muted">
-          <Link
-            to="/login"
-            state={{ from: location.pathname }}
-            className="font-medium text-accent hover:underline"
-          >
-            Sign in
-          </Link>{" "}
-          to write a review.
-        </p>
-      ) : null}
+      {reviewNote}
 
-      {writing ? (
+      {writing && canReview ? (
         <div className="mt-6 max-w-xl rounded border border-line bg-surface p-5">
+          <p className="mb-4 text-sm text-muted">
+            Please check your review before posting. It can&rsquo;t be edited
+            or deleted afterwards.
+          </p>
           <ReviewForm
             submitLabel="Post review"
             onCancel={() => setWriting(false)}
@@ -71,9 +90,7 @@ export function ReviewList({ productId }: { productId: string }) {
                 setPage(1);
               } catch (submitError) {
                 if (submitError instanceof ApiError && submitError.status === 409) {
-                  throw new Error(
-                    "You have already reviewed this product. You can edit your review from the list below."
-                  );
+                  throw new Error("You have already reviewed this product.");
                 }
 
                 throw submitError;
@@ -102,7 +119,7 @@ export function ReviewList({ productId }: { productId: string }) {
         <EmptyState
           icon={MessageSquareText}
           title="No reviews yet"
-          description="Be the first to review this product."
+          description="Reviews from customers who received this product will appear here."
         />
       ) : (
         <>
@@ -120,65 +137,34 @@ export function ReviewList({ productId }: { productId: string }) {
 
               return (
                 <li key={review._id} className="py-5">
-                  {editingId === review._id ? (
-                    <div className="max-w-xl rounded border border-line bg-surface p-5">
-                      <ReviewForm
-                        defaultValues={{
-                          rating: review.rating,
-                          comment: review.comment,
-                        }}
-                        submitLabel="Save changes"
-                        onCancel={() => setEditingId(null)}
-                        onSubmit={async (values) => {
-                          await update.mutateAsync({
-                            reviewId: review._id,
-                            input: values,
-                          });
-                          setEditingId(null);
-                        }}
-                      />
-                    </div>
-                  ) : (
-                    <>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <Rating value={review.rating} />
-                        <span className="text-sm font-medium">
-                          {review.user?.fullName ?? "Customer"}
-                          {mine ? " (you)" : ""}
-                        </span>
-                        {review.isVerifiedPurchase ? (
-                          <span className="inline-flex items-center gap-1 text-xs text-moss">
-                            <BadgeCheck className="h-4 w-4" aria-hidden="true" />
-                            Verified purchase
-                          </span>
-                        ) : null}
-                        <time className="text-xs text-muted" dateTime={review.createdAt}>
-                          {formatDate(review.createdAt)}
-                        </time>
-                      </div>
-                      <p className="mt-2 max-w-2xl whitespace-pre-line text-ink/90">
-                        {review.comment}
-                      </p>
-                      {mine ? (
-                        <div className="mt-3 flex gap-4 text-sm">
-                          <button
-                            type="button"
-                            className="font-medium text-accent hover:underline"
-                            onClick={() => setEditingId(review._id)}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            className="font-medium text-danger hover:underline"
-                            onClick={() => setDeleting(review)}
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      ) : null}
-                    </>
-                  )}
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <Rating value={review.rating} />
+                    <span className="text-sm font-medium">
+                      {review.user?.fullName ?? "Customer"}
+                      {mine ? " (you)" : ""}
+                    </span>
+                    {review.isVerifiedPurchase ? (
+                      <span className="inline-flex items-center gap-1 text-xs text-moss">
+                        <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+                        Verified purchase
+                      </span>
+                    ) : null}
+                    <time className="text-xs text-muted" dateTime={review.createdAt}>
+                      {formatDate(review.createdAt)}
+                    </time>
+                  </div>
+                  <p className="mt-2 max-w-2xl whitespace-pre-line text-ink/90">
+                    {review.comment}
+                  </p>
+                  {isAdmin ? (
+                    <button
+                      type="button"
+                      className="mt-3 text-sm font-medium text-danger hover:underline"
+                      onClick={() => setDeleting(review)}
+                    >
+                      Delete review
+                    </button>
+                  ) : null}
                 </li>
               );
             })}
@@ -196,8 +182,8 @@ export function ReviewList({ productId }: { productId: string }) {
 
       <ConfirmDialog
         open={deleting !== null}
-        title="Delete your review?"
-        description="This can't be undone."
+        title="Delete this review?"
+        description="As an administrator you can remove a review. This can't be undone."
         confirmLabel="Delete review"
         loading={remove.isPending}
         onClose={() => setDeleting(null)}
@@ -205,6 +191,7 @@ export function ReviewList({ productId }: { productId: string }) {
           if (deleting) {
             remove.mutate(deleting._id, {
               onSuccess: () => setDeleting(null),
+              onError: () => setDeleting(null),
             });
           }
         }}
