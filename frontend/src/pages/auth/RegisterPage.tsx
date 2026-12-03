@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ export default function RegisterPage() {
 
   const { register: registerUser } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [formError, setFormError] = useState<string | null>(null);
 
   const {
@@ -41,14 +42,28 @@ export default function RegisterPage() {
     setFormError(null);
 
     try {
-      // The backend signs the new customer in; the guest-only route then
-      // sends them onward.
-      const user = await registerUser({
+      const result = await registerUser({
         fullName: values.fullName,
         email: values.email,
         password: values.password,
       });
-      toast.success(`Your account is ready, ${user.fullName}`);
+
+      // A code was emailed: the account is used after it is confirmed.
+      if (result.requiresVerification) {
+        navigate("/verify-email", {
+          state: {
+            email: result.email,
+            emailSent: result.emailSent,
+            retryAfterSeconds: result.retryAfterSeconds,
+            from: (location.state as { from?: string } | null)?.from,
+          },
+        });
+        return;
+      }
+
+      // Without verification the customer is signed in already; the
+      // guest-only route sends them onward.
+      toast.success(`Your account is ready, ${result.user.fullName}`);
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         setError("email", {

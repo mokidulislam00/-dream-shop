@@ -15,6 +15,8 @@ export interface IUser extends Document {
   role: UserRole;
   accountStatus: AccountStatus;
   tokenVersion: number;
+  // false only for a new account whose email address is not confirmed yet
+  emailVerified: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -60,6 +62,13 @@ const userSchema = new Schema<IUser>(
       type: String,
       enum: ["active", "blocked"],
       default: "active",
+    },
+
+    // Accounts that existed before email verification was introduced have
+    // no stored value and therefore read as verified.
+    emailVerified: {
+      type: Boolean,
+      default: true,
     },
 
     // Incremented after password changes to invalidate old JWTs

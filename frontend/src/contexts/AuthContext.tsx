@@ -20,6 +20,7 @@ import {
   authService,
   type LoginInput,
   type RegisterInput,
+  type RegisterResult,
 } from "@/services/auth.service";
 import type { User } from "@/types/models";
 import { ApiError } from "@/utils/errors";
@@ -58,7 +59,8 @@ interface AuthContextValue {
   // While the session check runs: was the visitor signed in last time?
   likelySignedIn: boolean;
   login: (input: LoginInput) => Promise<User>;
-  register: (input: RegisterInput) => Promise<User>;
+  register: (input: RegisterInput) => Promise<RegisterResult>;
+  verifyEmail: (input: { email: string; code: string }) => Promise<User>;
   logout: () => Promise<void>;
   setUser: (user: User) => void;
   retry: () => void;
@@ -164,10 +166,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (input: RegisterInput) => {
-      // The backend signs the new customer in immediately.
-      const created = await authService.register(input);
-      queryClient.setQueryData(queryKeys.auth.me, created);
-      return created;
+      const result = await authService.register(input);
+
+      // Without email verification the backend signs the customer in.
+      if (!result.requiresVerification) {
+        queryClient.setQueryData(queryKeys.auth.me, result.user);
+      }
+
+      return result;
+    },
+    [queryClient]
+  );
+
+  // Confirms the emailed code and signs the customer in.
+  const verifyEmail = useCallback(
+    async (input: { email: string; code: string }) => {
+      const verified = await authService.verifyEmail(input);
+      queryClient.setQueryData(queryKeys.auth.me, verified);
+      return verified;
     },
     [queryClient]
   );
@@ -199,11 +215,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       likelySignedIn: status === "loading" ? hint : user !== null,
       login,
       register,
+      verifyEmail,
       logout,
       setUser,
       retry,
     }),
-    [user, status, hint, login, register, logout, setUser, retry]
+    [user, status, hint, login, register, verifyEmail, logout, setUser, retry]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

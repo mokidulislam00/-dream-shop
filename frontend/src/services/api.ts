@@ -59,7 +59,9 @@ const toApiError = (error: unknown): ApiError => {
   return new ApiError(
     body?.message ?? "Request failed",
     response.status,
-    Array.isArray(body?.errors) ? body.errors : []
+    Array.isArray(body?.errors) ? body.errors : [],
+    false,
+    (body ?? {}) as unknown as Record<string, unknown>
   );
 };
 

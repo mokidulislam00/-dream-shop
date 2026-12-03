@@ -40,6 +40,18 @@ const guestRoutes: RouteObject[] = [
         path: "register",
         lazy: lazyPage(() => import("@/pages/auth/RegisterPage")),
       },
+      {
+        path: "verify-email",
+        lazy: lazyPage(() => import("@/pages/auth/VerifyEmailPage")),
+      },
+      {
+        path: "forgot-password",
+        lazy: lazyPage(() => import("@/pages/auth/ForgotPasswordPage")),
+      },
+      {
+        path: "reset-password",
+        lazy: lazyPage(() => import("@/pages/auth/ResetPasswordPage")),
+      },
     ],
   },
 ];

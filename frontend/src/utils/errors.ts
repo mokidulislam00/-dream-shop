@@ -7,18 +7,22 @@ export class ApiError extends Error {
   readonly status: number;
   readonly fieldErrors: FieldError[];
   readonly isNetworkError: boolean;
+  // The rest of the server's JSON reply (for example attemptsLeft)
+  readonly data: Record<string, unknown>;
 
   constructor(
     message: string,
     status = 0,
     fieldErrors: FieldError[] = [],
-    isNetworkError = false
+    isNetworkError = false,
+    data: Record<string, unknown> = {}
   ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.fieldErrors = fieldErrors;
     this.isNetworkError = isNetworkError;
+    this.data = data;
   }
 }
 

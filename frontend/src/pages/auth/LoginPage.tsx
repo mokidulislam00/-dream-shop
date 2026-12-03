@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -25,6 +25,8 @@ export default function LoginPage() {
 
   const { login } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const loginState = (location.state ?? {}) as { from?: string; notice?: string };
   const [formError, setFormError] = useState<FormError | null>(null);
 
   const {
@@ -45,6 +47,25 @@ export default function LoginPage() {
       const user = await login(values);
       toast.success(`Welcome back, ${user.fullName}`);
     } catch (error) {
+      // Correct password, but the email address is not confirmed yet.
+      if (
+        error instanceof ApiError &&
+        error.status === 403 &&
+        error.data.requiresVerification === true
+      ) {
+        navigate("/verify-email", {
+          state: {
+            email: typeof error.data.email === "string" ? error.data.email : values.email,
+            emailSent: true,
+            retryAfterSeconds: 0,
+            from: loginState.from,
+            notice:
+              "Please confirm your email address first. If your code has expired, tap Resend code.",
+          },
+        });
+        return;
+      }
+
       if (applyFieldErrors(error, setError, ["email", "password"])) {
         return;
       }
@@ -73,16 +94,23 @@ export default function LoginPage() {
             </Link>
           </p>
           <p className="mt-2">
-            Forgotten your password?{" "}
-            <Link to="/contact" className="font-medium text-accent hover:underline">
-              Contact us
-            </Link>{" "}
-            for help.
+            <Link
+              to="/forgot-password"
+              state={location.state}
+              className="font-medium text-accent hover:underline"
+            >
+              Forgot your password?
+            </Link>
           </p>
         </>
       }
     >
       <form onSubmit={onSubmit} noValidate className="space-y-5">
+        {loginState.notice ? (
+          <p role="status" className="rounded border border-moss/30 bg-moss-soft p-3 text-sm text-moss">
+            {loginState.notice}
+          </p>
+        ) : null}
         {formError ? (
           <FormAlert variant={formError.blocked ? "blocked" : "error"}>
             {formError.blocked ? (
