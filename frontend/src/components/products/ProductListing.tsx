@@ -138,7 +138,7 @@ export function ProductListing({
 
         <div
           id="product-filters"
-          className={`${filtersOpen ? "mt-4 block" : "hidden"} lg:sticky lg:top-24 lg:mt-0 lg:block`}
+          className={`${filtersOpen ? "mt-4 block" : "hidden"} lg:sticky lg:top-20 lg:mt-0 lg:block lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:[scrollbar-width:thin]`}
         >
           <ProductFilters
             showCategory={!fixedCategory}
@@ -180,7 +180,10 @@ export function ProductListing({
         </div>
 
         {isPending ? (
-          <ProductGridSkeleton count={PAGE_SIZE} className="xl:grid-cols-3" />
+          <ProductGridSkeleton
+            count={PAGE_SIZE}
+            className="xl:grid-cols-3 2xl:grid-cols-4"
+          />
         ) : isError ? (
           <ErrorState
             title="Products couldn't be loaded"
@@ -209,7 +212,7 @@ export function ProductListing({
             <div className={isFetching ? "opacity-60 transition-opacity" : ""}>
               <ProductGrid
                 products={data.products}
-                className="xl:grid-cols-3"
+                className="xl:grid-cols-3 2xl:grid-cols-4"
               />
             </div>
             <div className="mt-10">

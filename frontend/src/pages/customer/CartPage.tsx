@@ -354,7 +354,7 @@ export default function CartPage() {
           ) : null}
         </div>
 
-        <aside className="mt-8 h-fit rounded border border-line bg-surface p-5 lg:sticky lg:top-24 lg:mt-0">
+        <aside className="mt-8 h-fit rounded border border-line bg-surface p-5 lg:sticky lg:top-20 lg:mt-0">
           <h2 className="font-sans text-lg font-semibold tracking-normal">
             Order summary
           </h2>

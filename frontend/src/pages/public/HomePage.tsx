@@ -4,7 +4,10 @@ import { Banknote, PackageCheck, ShieldCheck, Store, Truck } from "lucide-react"
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorState } from "@/components/common/ErrorState";
 import { GadgetScene } from "@/components/common/GadgetScene";
-import { HighlightsMarquee } from "@/components/common/HighlightsMarquee";
+import {
+  HighlightsMarquee,
+  type Highlight,
+} from "@/components/common/HighlightsMarquee";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { Container } from "@/components/layout/Container";
 import { CategoryTile } from "@/components/products/CategoryTile";
@@ -19,6 +22,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useCategories, useProducts } from "@/hooks/useCatalog";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { groupCategories } from "@/utils/category";
+import { highlightIcon } from "@/utils/highlightIcon";
 import { formatPrice } from "@/utils/format";
 
 const FEATURED_PARAMS = { featured: true, limit: 8 } as const;
@@ -51,11 +55,11 @@ const BENEFITS = [
 
 // Facts that come from how the store works, plus any extra lines from
 // the site settings.
-const HIGHLIGHTS: string[] = [
+const HIGHLIGHTS: Highlight[] = [
   "Cash on Delivery on every order",
   `Delivery ${DELIVERY_AREA}: ${formatPrice(DELIVERY_CHARGE)} per order`,
   ...siteConfig.highlights,
-];
+].map((text) => ({ text, icon: highlightIcon(text) }));
 
 export default function HomePage() {
   useDocumentTitle(undefined);
@@ -114,9 +118,9 @@ export default function HomePage() {
 
           <GadgetScene className="mx-auto w-full max-w-md lg:max-w-none" />
         </Container>
-
-        <HighlightsMarquee items={HIGHLIGHTS} />
       </section>
+
+      <HighlightsMarquee items={HIGHLIGHTS} />
 
       <section aria-label="Shopping benefits" className="border-b border-line">
         <Container>

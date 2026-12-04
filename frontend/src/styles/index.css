@@ -153,6 +153,9 @@
   .marquee-copy {
     display: flex;
   }
+  .marquee-fade {
+    display: block;
+  }
   .marquee:hover .marquee-track,
   .marquee:focus-within .marquee-track {
     animation-play-state: paused;

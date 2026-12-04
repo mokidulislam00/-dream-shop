@@ -263,11 +263,11 @@ export default function CheckoutPage() {
           </section>
         </div>
 
-        <aside className="mt-10 h-fit rounded border border-line bg-surface p-5 lg:sticky lg:top-24 lg:mt-0">
+        <aside className="mt-10 h-fit rounded border border-line bg-surface p-5 lg:sticky lg:top-20 lg:mt-0">
           <h2 className="font-sans text-lg font-semibold tracking-normal">
             Your order
           </h2>
-          <ul className="mt-4 divide-y divide-line">
+          <ul className="mt-4 max-h-[40vh] divide-y divide-line overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]">
             {available.map((item) => (
               <li key={item.product._id} className="flex gap-3 py-3">
                 <div className="h-16 w-14 shrink-0 overflow-hidden rounded bg-ink/5">
