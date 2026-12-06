@@ -80,7 +80,19 @@ const customerRoutes: RouteObject[] = [
       },
       {
         path: "account",
-        lazy: lazyPage(() => import("@/pages/customer/AccountPage")),
+        lazy: lazyPage(() => import("@/layouts/AccountLayout")),
+        children: [
+          {
+            index: true,
+            lazy: lazyPage(() => import("@/pages/customer/AccountPage")),
+          },
+          {
+            path: "security",
+            lazy: lazyPage(
+              () => import("@/pages/customer/AccountSecurityPage")
+            ),
+          },
+        ],
       },
     ],
   },

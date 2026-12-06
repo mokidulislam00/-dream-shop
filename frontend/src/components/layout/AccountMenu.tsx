@@ -5,10 +5,10 @@ import {
   LayoutDashboard,
   LogOut,
   Settings,
-  User as UserIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { UserAvatar } from "@/components/common/UserAvatar";
 import { useAuth } from "@/contexts/AuthContext";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -86,7 +86,7 @@ export function AccountMenu() {
         aria-label="Account menu"
         className="inline-flex h-11 w-11 items-center justify-center rounded text-ink hover:bg-ink/5"
       >
-        <UserIcon className="h-5 w-5" />
+        <UserAvatar user={user} size={32} />
       </button>
 
       {open ? (
@@ -95,9 +95,12 @@ export function AccountMenu() {
           aria-label="Account"
           className="absolute right-0 top-full z-50 mt-1 w-64 overflow-hidden rounded border border-line bg-surface shadow-pop"
         >
-          <div className="border-b border-line px-4 py-3">
-            <p className="truncate font-medium">{user.fullName}</p>
-            <p className="truncate text-sm text-muted">{user.email}</p>
+          <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+            <UserAvatar user={user} size={40} />
+            <div className="min-w-0">
+              <p className="truncate font-medium">{user.fullName}</p>
+              <p className="truncate text-sm text-muted">{user.email}</p>
+            </div>
           </div>
 
           <Link role="menuitem" to="/orders" className={itemStyle}>

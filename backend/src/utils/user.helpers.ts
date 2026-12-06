@@ -131,4 +131,6 @@ export const formatUserResponse = (user: IUser) => ({
   email: user.email,
   role: user.role,
   accountStatus: user.accountStatus,
+  avatar: user.avatar,
+  createdAt: user.createdAt,
 });

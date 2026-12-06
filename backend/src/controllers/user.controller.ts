@@ -9,6 +9,10 @@ import {
 } from "../utils/user.validation";
 
 import { sendAuthCookie } from "../utils/user.helpers";
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../utils/cloudinary.helpers";
 
 // ==========================================
 // SAFE USER RESPONSE
@@ -20,6 +24,8 @@ const formatUserResponse = (user: IUser) => ({
   email: user.email,
   role: user.role,
   accountStatus: user.accountStatus,
+  avatar: user.avatar,
+  createdAt: user.createdAt,
 });
 
 // ==========================================
@@ -201,6 +207,150 @@ export const changePassword = async (
     res.status(500).json({
       success: false,
       message: "Unable to change password",
+    });
+  }
+};
+
+// ==========================================
+// PROFILE PHOTO
+// ==========================================
+
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
+// Upload or replace the profile photo
+// POST /api/users/avatar  (multipart, field "avatar")
+export const uploadAvatar = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const authenticatedUser = res.locals.user as IUser;
+
+    const files = req.files;
+    const file = Array.isArray(files) ? files[0] : undefined;
+
+    if (!file) {
+      res.status(400).json({
+        success: false,
+        message: "Please choose a photo to upload",
+      });
+      return;
+    }
+
+    if (file.size > MAX_AVATAR_BYTES) {
+      res.status(400).json({
+        success: false,
+        message: "The photo must be 2 MB or smaller",
+      });
+      return;
+    }
+
+    const user = await User.findById(authenticatedUser._id).select(
+      "+avatarPublicId"
+    );
+
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+      return;
+    }
+
+    const uploaded = await uploadToCloudinary(
+      file.buffer,
+      "dream-shop/avatars"
+    );
+
+    const previousPublicId = user.avatarPublicId;
+
+    user.avatar = uploaded.secure_url;
+    user.avatarPublicId = uploaded.public_id;
+
+    try {
+      await user.save();
+    } catch (saveError) {
+      // Do not leave an orphaned image behind
+      await deleteFromCloudinary(uploaded.public_id).catch(
+        () => undefined
+      );
+      throw saveError;
+    }
+
+    // Replace: remove the previous photo (best effort)
+    if (previousPublicId) {
+      try {
+        await deleteFromCloudinary(previousPublicId);
+      } catch (cleanupError) {
+        console.error(
+          "Previous avatar cleanup failed:",
+          cleanupError
+        );
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Profile photo updated successfully",
+      user: formatUserResponse(user),
+    });
+  } catch (error) {
+    console.error("Upload avatar error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to update profile photo",
+    });
+  }
+};
+
+// Remove the profile photo
+// DELETE /api/users/avatar
+export const removeAvatar = async (
+  _req: Request,
+  res: Response
+): Promise<void> => {
+  try {
+    const authenticatedUser = res.locals.user as IUser;
+
+    const user = await User.findById(authenticatedUser._id).select(
+      "+avatarPublicId"
+    );
+
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+      return;
+    }
+
+    const publicId = user.avatarPublicId;
+
+    user.avatar = undefined;
+    user.avatarPublicId = undefined;
+
+    await user.save();
+
+    if (publicId) {
+      try {
+        await deleteFromCloudinary(publicId);
+      } catch (cleanupError) {
+        console.error("Avatar cleanup failed:", cleanupError);
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Profile photo removed",
+      user: formatUserResponse(user),
+    });
+  } catch (error) {
+    console.error("Remove avatar error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to remove profile photo",
     });
   }
 };

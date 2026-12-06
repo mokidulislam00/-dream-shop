@@ -23,6 +23,20 @@ export const userService = {
     return data.user;
   },
 
+  // One image, JPG, PNG or WebP, up to 2 MB. Field name must be "avatar".
+  async uploadAvatar(file: File): Promise<User> {
+    const formData = new FormData();
+    formData.append("avatar", file);
+
+    const { data } = await api.post<UserResponse>("/users/avatar", formData);
+    return data.user;
+  },
+
+  async removeAvatar(): Promise<User> {
+    const { data } = await api.delete<UserResponse>("/users/avatar");
+    return data.user;
+  },
+
   // The backend signs out other sessions and re-issues this device's cookie.
   async changePassword(input: ChangePasswordInput): Promise<string> {
     const { data } = await api.patch<MessageResponse>(

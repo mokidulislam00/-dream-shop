@@ -17,6 +17,9 @@ export interface IUser extends Document {
   tokenVersion: number;
   // false only for a new account whose email address is not confirmed yet
   emailVerified: boolean;
+  // Profile photo (Cloudinary URL) and its Cloudinary ID for cleanup
+  avatar?: string;
+  avatarPublicId?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -62,6 +65,17 @@ const userSchema = new Schema<IUser>(
       type: String,
       enum: ["active", "blocked"],
       default: "active",
+    },
+
+    avatar: {
+      type: String,
+      trim: true,
+    },
+
+    // Never returned unless asked for explicitly
+    avatarPublicId: {
+      type: String,
+      select: false,
     },
 
     // Accounts that existed before email verification was introduced have

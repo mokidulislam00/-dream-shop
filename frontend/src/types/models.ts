@@ -11,6 +11,9 @@ export interface User {
   email: string;
   role: UserRole;
   accountStatus: AccountStatus;
+  // Profile photo (Cloudinary URL), when the customer has uploaded one
+  avatar?: string;
+  createdAt?: string;
 }
 
 // Returned by /admin/users endpoints (raw documents, so `_id`)
